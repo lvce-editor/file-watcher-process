@@ -5,7 +5,7 @@ import * as WatcherState from '../WatcherState/WatcherState.ts'
 import * as WatchInternal from '../WatchInternal/WatchInternal.ts'
 
 export const watchFile = async (path: string): Promise<void> => {
-  const callback = async (event: any): Promise<void> => {
+  const callback = async (event: WatchInternal.WatchEvent): Promise<void> => {
     await SharedProcess.invoke('FileWatcher.handleChange', event)
   }
   await WatchInternal.watchInternal(path, {}, callback)
@@ -14,7 +14,7 @@ export const watchFile = async (path: string): Promise<void> => {
 export const watchFile2 = async (id: number, uri: string): Promise<void> => {
   Assert.number(id)
   Assert.string(uri)
-  const callback = async (event: any): Promise<void> => {
+  const callback = async (event: WatchInternal.WatchEvent): Promise<void> => {
     await SharedProcess.invoke('FileWatcher.handleChange', {
       id,
       ...event,

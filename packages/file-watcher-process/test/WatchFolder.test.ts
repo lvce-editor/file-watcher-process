@@ -5,18 +5,18 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 class MockWatcher {
-  private readonly listeners = new Map<string, Set<(...args: any[]) => void>>()
+  private readonly listeners = new Map<string, Set<(...args: unknown[]) => void>>()
 
   closed = false
 
-  on(eventName: string, listener: (...args: any[]) => void): this {
+  on(eventName: string, listener: (...args: unknown[]) => void): this {
     const listeners = this.listeners.get(eventName) || new Set()
     listeners.add(listener)
     this.listeners.set(eventName, listeners)
     return this
   }
 
-  off(eventName: string, listener: (...args: any[]) => void): this {
+  off(eventName: string, listener: (...args: unknown[]) => void): this {
     const listeners = this.listeners.get(eventName)
     listeners?.delete(listener)
     return this
@@ -30,9 +30,9 @@ class MockWatcher {
     this.closed = true
   }
 
-  emit(eventName: string, ...args: any[]): void {
+  emit(eventName: string, ...args: unknown[]): void {
     const listeners = this.listeners.get(eventName)
-    if ((!listeners || listeners.size === 0) && eventName === 'error') {
+    if (eventName === 'error' && (!listeners || listeners.size === 0)) {
       throw args[0]
     }
     if (!listeners) {
@@ -44,11 +44,17 @@ class MockWatcher {
   }
 }
 
-const state: { options?: any; watcher?: MockWatcher } = {}
+interface WatcherOptions {
+  readonly depth?: number
+  readonly ignored: (path: string) => boolean
+  readonly ignorePermissionErrors?: boolean
+}
+
+const state: { options: WatcherOptions | undefined; watcher?: MockWatcher } = { options: undefined }
 const events: unknown[] = []
 const diskRoot = pathToFileURL(tmpdir()).toString()
 
-const createWatcher = (options?: any): MockWatcher => {
+const createWatcher = (options?: WatcherOptions): MockWatcher => {
   const watcher = new MockWatcher()
   state.options = options
   state.watcher = watcher
@@ -142,10 +148,10 @@ test('watchFolders - excludes configured folder names', async () => {
     roots: [pathToFileURL('/tmp').toString()],
   })
 
-  expect(state.options.ignored('/tmp/workspace/.git/config')).toBe(true)
-  expect(state.options.ignored('/tmp/workspace/node_modules/package/index.js')).toBe(true)
-  expect(state.options.ignored('C:\\workspace\\node_modules\\package\\index.js')).toBe(true)
-  expect(state.options.ignored('/tmp/workspace/src/index.js')).toBe(false)
+  expect(state.options?.ignored('/tmp/workspace/.git/config')).toBe(true)
+  expect(state.options?.ignored('/tmp/workspace/node_modules/package/index.js')).toBe(true)
+  expect(state.options?.ignored('C:\\workspace\\node_modules\\package\\index.js')).toBe(true)
+  expect(state.options?.ignored('/tmp/workspace/src/index.js')).toBe(false)
 
   state.watcher?.emit('ready')
   await promise
@@ -247,7 +253,7 @@ test('watchFolders - forwards changes observed during setup without a readiness 
   state.watcher?.emit('ready')
   await promise
   expect(events).toEqual([{ eventName: 'change', id: 1, uri: pathToFileURL(dependency).toString() }])
-  expect(state.options.ignorePermissionErrors).toBe(false)
+  expect(state.options?.ignorePermissionErrors).toBe(false)
 })
 
 test('watchFolders - reports a runtime failure and stops the failed watcher', async () => {
@@ -301,7 +307,7 @@ test('watchFolders - duplicate registrations preserve the existing watcher', asy
 
 test('watchFolders - passes an optional depth limit to the backend', async () => {
   const promise = WatchFolders.watchFolders({ depth: 0, exclude: [], id: 1, roots: [diskRoot] })
-  expect(state.options.depth).toBe(0)
+  expect(state.options?.depth).toBe(0)
   state.watcher?.emit('ready')
   await promise
 })
