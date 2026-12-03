@@ -2,21 +2,31 @@ import { expect, jest, test } from '@jest/globals'
 
 const files = new Set<string>()
 const stats: string[] = []
-const state = { callback: undefined as any, error: undefined as any }
+type WatchCallback = (event: string, fileName: string | null) => void
+type ErrorCallback = (error: Error) => void
+
+const state: { callback: WatchCallback; error: ErrorCallback } = {
+  callback() {
+    throw new Error('Expected the watcher to register a callback')
+  },
+  error() {
+    throw new Error('Expected the watcher to register an error listener')
+  },
+}
 const close = jest.fn()
 jest.unstable_mockModule('node:fs', () => ({
-  watch: (_root: string, _options: unknown, callback: unknown): any => {
+  watch: (_root: string, _options: unknown, callback: WatchCallback): unknown => {
     state.callback = callback
     return {
       close,
-      on: (_name: string, listener: unknown): void => {
+      on: (_name: string, listener: ErrorCallback): void => {
         state.error = listener
       },
     }
   },
 }))
 jest.unstable_mockModule('node:fs/promises', () => ({
-  stat: async (path: string): Promise<any> => {
+  stat: async (path: string): Promise<unknown> => {
     stats.push(path)
     if (path.endsWith('DumpStack.log.tmp')) throw Object.assign(new Error('system file'), { code: 'EINVAL' })
     if (!files.has(path)) throw Object.assign(new Error('missing'), { code: 'ENOENT' })

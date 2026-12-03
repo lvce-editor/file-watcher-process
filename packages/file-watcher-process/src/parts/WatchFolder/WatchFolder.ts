@@ -5,16 +5,16 @@ import * as SharedProcess from '../SharedProcess/SharedProcess.ts'
 import * as WaitForWatcherToBeReady from '../WaitForWatcherToBeReady/WaitForWatcherToBeReady.ts'
 import * as WatchResult from '../WatchResult/WatchResult.ts'
 
-const callBackInternal = async (eventName: string, path: string, stats: any): Promise<void> => {
+const callBackInternal = async (eventName: string, path: string): Promise<void> => {
   const event = NormalizeEvent.normalizeEvent(eventName, path)
   await SharedProcess.invoke('FileWatcher.handleChange', event)
 }
 
-const callback = (eventName: string, path: string, stats: any): void => {
-  void callBackInternal(eventName, path, stats)
+const callback = (eventName: string, path: string): void => {
+  void callBackInternal(eventName, path)
 }
 
-const errorCallback = (error: any): void => {
+const errorCallback = (error: unknown): void => {
   console.error(`[file-watcher-process] ${error}`)
 }
 

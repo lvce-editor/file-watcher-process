@@ -7,9 +7,7 @@ import {
 } from '@lvce-editor/rpc'
 import * as IpcChildType from '../IpcChildType/IpcChildType.ts'
 
-interface RpcFactory {
-  (options: any): Promise<Rpc>
-}
+type RpcFactory = (options: never) => Promise<Rpc>
 
 export const getModule = (method: number): RpcFactory => {
   switch (method) {
