@@ -1,4 +1,4 @@
-import { expect, jest, test } from '@jest/globals'
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 
 const files = new Set<string>()
 const stats: string[] = []
@@ -36,9 +36,13 @@ jest.unstable_mockModule('node:fs/promises', () => ({
 const { join } = await import('node:path')
 const { watchChildren } = await import('../src/parts/WatchChildren/WatchChildren.ts')
 
-const flush = async (): Promise<void> => {
-  await new Promise((resolve) => setTimeout(resolve, 0))
-}
+beforeEach(() => {
+  jest.useFakeTimers()
+})
+
+afterEach(() => {
+  jest.useRealTimers()
+})
 
 test('targeted watches never stat unrelated system files and retain create/change/delete delivery', async () => {
   const changes: unknown[] = []
@@ -58,17 +62,17 @@ test('targeted watches never stat unrelated system files and retain create/chang
   )
   await watcher.readyPromise
   state.callback('rename', 'DumpStack.log.tmp')
-  await flush()
+  await jest.advanceTimersByTimeAsync(0)
   expect(stats).toEqual([join('/root', 'tsconfig.json')])
   const config = join('/root', 'tsconfig.json')
   files.add(config)
   state.callback('rename', 'tsconfig.json')
-  await flush()
+  await jest.advanceTimersByTimeAsync(0)
   state.callback('change', 'tsconfig.json')
-  await flush()
+  await jest.advanceTimersByTimeAsync(0)
   files.delete(config)
   state.callback('rename', 'tsconfig.json')
-  await flush()
+  await jest.advanceTimersByTimeAsync(0)
   expect(changes).toEqual([
     ['add', config],
     ['change', config],
@@ -77,7 +81,7 @@ test('targeted watches never stat unrelated system files and retain create/chang
   expect(errors).toEqual([])
   await watcher.close()
   state.callback('change', 'tsconfig.json')
-  await flush()
+  await jest.advanceTimersByTimeAsync(0)
   expect(changes).toHaveLength(3)
 })
 
@@ -86,7 +90,7 @@ test('ambiguous events and backend errors revoke watch trust', async () => {
   const watcher = watchChildren('/root', [], () => false, new AbortController().signal, jest.fn(), error)
   await watcher.readyPromise
   state.callback('rename', null)
-  await flush()
+  await jest.advanceTimersByTimeAsync(0)
   expect(error).toHaveBeenCalledWith(expect.objectContaining({ message: 'Targeted watcher did not supply a child name' }))
   state.error(new Error('backend failed'))
   expect(error).toHaveBeenLastCalledWith(new Error('backend failed'))
@@ -101,7 +105,7 @@ test('ignored targets and aborted sessions perform no target reads', async () =>
   const watcher = watchChildren('/root', ['private'], () => true, controller.signal, onChange, jest.fn())
   await watcher.readyPromise
   state.callback('change', 'private')
-  await flush()
+  await jest.advanceTimersByTimeAsync(0)
   expect(stats).toHaveLength(start)
   expect(onChange).not.toHaveBeenCalled()
   await watcher.close()

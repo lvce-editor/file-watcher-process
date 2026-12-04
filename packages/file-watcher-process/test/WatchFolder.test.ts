@@ -98,6 +98,7 @@ afterEach(async () => {
 })
 
 test('watchFolder - returns an error result when watcher emits ENOSPC before ready', async () => {
+  jest.useFakeTimers()
   const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
   try {
     const promise = WatchFolder.watchFolder(pathToFileURL('/tmp').toString())
@@ -107,12 +108,14 @@ test('watchFolder - returns an error result when watcher emits ENOSPC before rea
 
     state.watcher?.emit('error', error)
 
-    const result = await Promise.race([
+    const ready = Promise.race([
       promise,
       new Promise((resolve) => {
         setTimeout(resolve, 10, 'timeout')
       }),
     ])
+    await jest.advanceTimersByTimeAsync(10)
+    const result = await ready
 
     expect(result).toEqual({
       error: {
@@ -125,6 +128,7 @@ test('watchFolder - returns an error result when watcher emits ENOSPC before rea
     })
     expect(state.watcher?.closed).toBe(true)
   } finally {
+    jest.useRealTimers()
     consoleError.mockRestore()
   }
 })
