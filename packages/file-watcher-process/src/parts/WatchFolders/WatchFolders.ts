@@ -90,9 +90,7 @@ export const watchFolders = async ({
 }): Promise<WatchResult.WatchResult> => {
   if (
     childNames !== undefined &&
-    (depth !== 0 ||
-      !Array.isArray(childNames) ||
-      childNames.some((name) => typeof name !== 'string' || !name || /[\\/]/.test(name)))
+    (depth !== 0 || !Array.isArray(childNames) || childNames.some((name) => typeof name !== 'string' || !name || /[\\/]/.test(name)))
   ) {
     return WatchResult.fromError(new Error('childNames require depth 0 and immediate child names'))
   }
@@ -132,8 +130,7 @@ export const watchFolders = async ({
       const path = fileURLToPath(root)
       const excluded = useGitIgnore ? await createIgnored(path, exclude, true) : createExcludedNamesFilter(exclude)
       const childFilter = childNames === undefined ? undefined : createChildNamesFilter(path, childNames)
-      const ignored = (candidate: string, stats?: { isDirectory(): boolean }): boolean =>
-        excluded(candidate, stats) || !!childFilter?.(candidate)
+      const ignored = (candidate: string, stats?: { isDirectory(): boolean }): boolean => excluded(candidate, stats) || !!childFilter?.(candidate)
       controller.signal.throwIfAborted()
       if (childNames !== undefined) {
         const entry = watchChildren(path, childNames, ignored, controller.signal, callback, errorCallback)

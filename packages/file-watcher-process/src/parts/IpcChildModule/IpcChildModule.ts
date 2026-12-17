@@ -1,10 +1,5 @@
 import type { Rpc } from '@lvce-editor/rpc'
-import {
-  ElectronMessagePortRpcClient,
-  ElectronUtilityProcessRpcClient,
-  NodeForkedProcessRpcClient,
-  NodeWorkerRpcClient,
-} from '@lvce-editor/rpc'
+import { ElectronMessagePortRpcClient, ElectronUtilityProcessRpcClient, NodeForkedProcessRpcClient, NodeWorkerRpcClient } from '@lvce-editor/rpc'
 import * as IpcChildType from '../IpcChildType/IpcChildType.ts'
 
 type RpcFactory = (options: never) => Promise<Rpc>
