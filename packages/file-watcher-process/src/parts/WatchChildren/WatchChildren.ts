@@ -36,6 +36,7 @@ export const watchChildren = (
     const path = join(root, name)
     if (ignored(path)) return
     const present = await exists(path)
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- close() and the abort signal can change both values while exists() is awaited
     if (closed || signal.aborted) return
     const previous = known.get(name)
     known.set(name, present)

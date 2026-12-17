@@ -5,11 +5,7 @@ import * as fs from 'node:fs/promises'
 
 export type WatchEvent = Readonly<FileChangeInfo<string | Buffer>>
 
-export const watchInternal = async (
-  path: string,
-  options: WatchOptions,
-  callback: (event: WatchEvent) => Promise<void>,
-): Promise<void> => {
+export const watchInternal = async (path: string, options: WatchOptions, callback: (event: WatchEvent) => Promise<void>): Promise<void> => {
   try {
     const watcher = fs.watch(path, options)
     for await (const event of watcher) {

@@ -22,12 +22,12 @@
     "type-check": "tsc -b"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
-    "singleQuote": true,
-    "printWidth": 130
+    "singleQuote": true
   },
   "devDependencies": {
-    "@lvce-editor/eslint-config": "^19.1.0",
+    "@lvce-editor/eslint-config": "^19.4.0",
     "eslint": "10.12.0",
     "prettier": "^3.8.4",
     "typescript": "^6.0.3"
