@@ -63,7 +63,7 @@ test('targeted watches never stat unrelated system files and retain create/chang
   await watcher.readyPromise
   state.callback('rename', 'DumpStack.log.tmp')
   await jest.advanceTimersByTimeAsync(0)
-  expect(stats).toEqual([join('/root', 'tsconfig.json')])
+  expect(stats).toStrictEqual([join('/root', 'tsconfig.json')])
   const config = join('/root', 'tsconfig.json')
   files.add(config)
   state.callback('rename', 'tsconfig.json')
@@ -73,12 +73,12 @@ test('targeted watches never stat unrelated system files and retain create/chang
   files.delete(config)
   state.callback('rename', 'tsconfig.json')
   await jest.advanceTimersByTimeAsync(0)
-  expect(changes).toEqual([
+  expect(changes).toStrictEqual([
     ['add', config],
     ['change', config],
     ['unlink', config],
   ])
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
   await watcher.close()
   state.callback('change', 'tsconfig.json')
   await jest.advanceTimersByTimeAsync(0)
