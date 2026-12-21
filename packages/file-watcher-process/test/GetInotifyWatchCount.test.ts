@@ -22,5 +22,5 @@ test('getInotifyWatchCount - returns a count on Linux', async () => {
     return
   }
 
-  await expect(getInotifyWatchCount()).resolves.toEqual(expect.any(Number))
+  await expect(getInotifyWatchCount()).resolves.toStrictEqual(expect.any(Number))
 })

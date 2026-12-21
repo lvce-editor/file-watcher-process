@@ -117,7 +117,7 @@ test('watchFolder - returns an error result when watcher emits ENOSPC before rea
     await jest.advanceTimersByTimeAsync(10)
     const result = await ready
 
-    expect(result).toEqual({
+    expect(result).toStrictEqual({
       error: {
         code: 'ENOSPC',
         message: 'ENOSPC: System limit for number of file watchers reached',
@@ -142,7 +142,7 @@ test('watchFolders - returns success when watcher is ready', async () => {
 
   state.watcher?.emit('ready')
 
-  await expect(promise).resolves.toEqual({ inotifyWatchCount: 123, ok: true })
+  await expect(promise).resolves.toStrictEqual({ inotifyWatchCount: 123, ok: true })
 })
 
 test('watchFolders - excludes configured folder names', async () => {
@@ -218,7 +218,7 @@ test('watchFolders - returns success without a count when inotify data is unavai
 
   state.watcher?.emit('ready')
 
-  await expect(promise).resolves.toEqual({ ok: true })
+  await expect(promise).resolves.toStrictEqual({ ok: true })
 })
 
 test('watchFolders - returns an error result when watcher emits ENOSPC before ready', async () => {
@@ -235,7 +235,7 @@ test('watchFolders - returns an error result when watcher emits ENOSPC before re
 
     state.watcher?.emit('error', error)
 
-    await expect(promise).resolves.toEqual({
+    await expect(promise).resolves.toStrictEqual({
       error: {
         code: 'ENOSPC',
         message: 'ENOSPC: System limit for number of file watchers reached',
@@ -256,7 +256,7 @@ test('watchFolders - forwards changes observed during setup without a readiness 
   state.watcher?.emit('all', 'change', dependency)
   state.watcher?.emit('ready')
   await promise
-  expect(events).toEqual([{ eventName: 'change', id: 1, uri: pathToFileURL(dependency).toString() }])
+  expect(events).toStrictEqual([{ eventName: 'change', id: 1, uri: pathToFileURL(dependency).toString() }])
   expect(state.options?.ignorePermissionErrors).toBe(false)
 })
 
@@ -269,7 +269,7 @@ test('watchFolders - reports a runtime failure and stops the failed watcher', as
     const error = Object.assign(new Error('watch limit reached'), { code: 'ENOSPC' })
     state.watcher?.emit('error', error)
     state.watcher?.emit('all', 'change', '/tmp/stale.ts')
-    expect(events).toEqual([
+    expect(events).toStrictEqual([
       {
         error: { code: 'ENOSPC', message: 'watch limit reached', name: 'Error', stack: expect.any(String) },
         eventName: 'error',
@@ -290,7 +290,7 @@ test('watchFolders - disposal while waiting for ready closes and resolves setup'
   await expect(promise).resolves.toMatchObject({ error: { message: expect.stringContaining('aborted') }, ok: false })
   expect(state.watcher?.closed).toBe(true)
   state.watcher?.emit('all', 'change', '/tmp/stale.ts')
-  expect(events).toEqual([])
+  expect(events).toStrictEqual([])
 })
 
 test('watchFolders - invalid later roots close earlier pending watchers', async () => {
